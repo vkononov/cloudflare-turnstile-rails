@@ -1,5 +1,15 @@
 require 'test_helper'
 require 'support/turnstile_system_helpers'
+require 'capybara/selenium/driver'
+
+# Chrome 158 rejects how Capybara clears browser data between tests, so clear the cookies another way.
+Capybara::Selenium::Driver::ChromeDriver.prepend(Module.new do
+  def reset!
+    super
+  rescue Selenium::WebDriver::Error::InvalidArgumentError
+    delete_all_cookies
+  end
+end)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include TurnstileSystemHelpers
