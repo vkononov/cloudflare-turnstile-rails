@@ -214,6 +214,29 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
   end
   ```
 
+* If your controller requires a specific action or hostname, check the corresponding fields returned by `verify_turnstile`. Use expected values from your application configuration. Set the action on the widget in the form:
+
+  ```erb
+  <%= cloudflare_turnstile_tag data: { action: 'signup' } %>
+  ```
+
+  In the controller, reject a failed verification or a mismatch before processing the signup:
+
+  ```ruby
+  result = verify_turnstile
+
+  if result.success? &&
+     result.action == 'signup' &&
+     result.hostname == 'accounts.example.com'
+    # Process the signup.
+  else
+    flash.now[:alert] = Cloudflare::Turnstile::Rails::ErrorMessage.default
+    render :new, status: :unprocessable_entity
+  end
+  ```
+
+  See [Cloudflare's enhanced validation example](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/#advanced-validation-techniques).
+
 * A missing, malformed, or oversized token fails immediately with `missing-input-response` or `invalid-input-response`, without a request to Cloudflare. The `VerificationResponse` for these failures only has `success` and `error-codes`; it doesn't carry `hostname`, `challenge_ts`, or the other fields a real siteverify call returns.
 
 * The `VerificationResponse` object contains the raw response from Cloudflare:
