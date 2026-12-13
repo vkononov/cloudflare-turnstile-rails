@@ -10,10 +10,12 @@
  *
  * Solution:
  * This listener catches AJAX responses that return full HTML content.
- * If the final response URL is same-origin and the content type is `text/html`, we:
+ * For cacheable, same-origin HTML responses, we:
  *   1. Wrap the response in a Turbolinks snapshot.
  *   2. Cache the snapshot against the current URL.
  *   3. Trigger `Turbolinks.visit()` with `action: 'restore'` to re-render the page.
+ *
+ * Responses marked `turbolinks-cache-control: no-cache` render without a cache entry.
  *
  * This causes a soft reload (via Turbolinks) that displays the server-rendered
  * form with validation errors — giving users proper feedback without a full reload.
@@ -21,6 +23,20 @@
 
 (function() {
   'use strict';
+
+  function renderWithoutCaching(snapshot) {
+    var controller = Turbolinks.controller;
+    var view = controller.view;
+
+    Turbolinks.SnapshotRenderer.render({
+      viewWillRender: controller.viewWillRender.bind(controller),
+      viewInvalidated: controller.viewInvalidated.bind(controller),
+      viewRendered: function() {
+        controller.notifyApplicationAfterRender();
+        controller.pageLoaded();
+      }
+    }, view.markAsPreview.bind(view, false), view.getSnapshot(), snapshot, false);
+  }
 
   document.addEventListener('ajax:complete', function(event) {
     var referrer, snapshot, responseLocation;
@@ -43,6 +59,11 @@
 
       // Wrap the response in a Turbolinks snapshot
       snapshot = Turbolinks.Snapshot.wrap(xhr.response);
+
+      if (!snapshot.isCacheable()) {
+        renderWithoutCaching(snapshot);
+        return true;
+      }
 
       // Store the snapshot in Turbolinks' cache
       Turbolinks.controller.cache.put(referrer, snapshot);
