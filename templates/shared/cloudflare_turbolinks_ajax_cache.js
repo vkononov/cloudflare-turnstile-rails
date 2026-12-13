@@ -10,7 +10,7 @@
  *
  * Solution:
  * This listener catches AJAX responses that return full HTML content.
- * If the content type is `text/html`, we:
+ * If the final response URL is same-origin and the content type is `text/html`, we:
  *   1. Wrap the response in a Turbolinks snapshot.
  *   2. Cache the snapshot against the current URL.
  *   3. Trigger `Turbolinks.visit()` with `action: 'restore'` to re-render the page.
@@ -23,11 +23,22 @@
   'use strict';
 
   document.addEventListener('ajax:complete', function(event) {
-    var referrer, snapshot;
+    var referrer, snapshot, responseLocation;
     var xhr = event.detail[0];
 
     // Check if the response is HTML (e.g., a rendered form with errors)
     if ((xhr.getResponseHeader('Content-Type') || '').substring(0, 9) === 'text/html') {
+      if (!xhr.responseURL) {
+        return true;
+      }
+
+      responseLocation = document.createElement('a');
+      responseLocation.href = xhr.responseURL;
+
+      if (responseLocation.protocol !== window.location.protocol || responseLocation.host !== window.location.host) {
+        return true;
+      }
+
       referrer = window.location.href;
 
       // Wrap the response in a Turbolinks snapshot

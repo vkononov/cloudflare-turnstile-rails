@@ -170,6 +170,7 @@ class BooksTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLengt
           '</form></body></html>';
 
         var mockXhr = {
+          responseURL: window.location.href,
           getResponseHeader: function(name) {
             return name === 'Content-Type' ? 'text/html; charset=utf-8' : null;
           },
