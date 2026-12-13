@@ -45,6 +45,7 @@ module Cloudflare
         end
 
         def teardown
+          super
           singleton_class.send(:remove_method, :params)
           singleton_class.send(:remove_method, :request)
         end
