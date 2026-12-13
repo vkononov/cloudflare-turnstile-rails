@@ -1,4 +1,4 @@
-<%= form_for(book, remote: true, html: { id: turbo_form_id }) do |form| %>
+<%= form_for(book, remote: true, html: { id: turbo_form_id, data: { turnstile_ajax_cache: true } }) do |form| %>
   <% if book.errors.any? %>
     <ul class="error_explanation">
       <% book.errors.full_messages.each do |message| %>
