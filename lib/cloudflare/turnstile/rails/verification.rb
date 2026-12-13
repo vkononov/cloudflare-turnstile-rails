@@ -101,6 +101,8 @@ module Cloudflare
             raise ConfigurationError, ErrorMessage.for(ErrorCode::INTERNAL_ERROR)
           end
 
+          raise ConfigurationError, ErrorMessage.for(ErrorCode::INTERNAL_ERROR) unless json.is_a?(Hash)
+
           VerificationResponse.new(json)
         end
 

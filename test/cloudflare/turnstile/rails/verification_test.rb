@@ -163,6 +163,15 @@ module Cloudflare
           assert_equal expected, err.message
         end
 
+        def test_non_object_json_raises_configuration_error
+          ['null', '[]', '"success"'].each do |body|
+            stub_request(:post, @url).to_return(body: body, headers: { 'Content-Type': 'application/json' })
+
+            err = assert_raises(ConfigurationError) { Verification.verify(response: @valid_token) }
+            assert_equal ErrorMessage.for(ErrorCode::INTERNAL_ERROR), err.message
+          end
+        end
+
         def test_ssl_error_raises_configuration_error
           stub_request(:post, @url).to_raise(OpenSSL::SSL::SSLError.new('certificate verify failed'))
 
