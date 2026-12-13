@@ -7,10 +7,10 @@ module Cloudflare
     module Rails
       class RailtieTest < ActiveSupport::TestCase
         setup do
-          # Manually run all of our Railtie's initializers so that
-          # the ActiveSupport.on_load(:action_controller) and
-          # on_load(:action_view) hooks actually get registered.
-          Railtie.initializers.each { |initializer| initializer.run(nil) }
+          %w[controller_methods helpers].each do |name|
+            initializer = Railtie.initializers.find { |entry| entry.name == "cloudflare.turnstile.rails.#{name}" }
+            initializer.run(nil)
+          end
         end
 
         test 'defines controller_methods initializer' do

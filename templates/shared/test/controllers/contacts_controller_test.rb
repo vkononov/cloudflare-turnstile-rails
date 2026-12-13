@@ -18,6 +18,13 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'div.cf-turnstile', count: 1
   end
 
+  test 'Rails redacts the Turnstile response from request logging' do
+    get new_contact_url, params: { 'cf-turnstile-response' => 'test-response' }
+
+    assert_equal 'test-response', request.params['cf-turnstile-response']
+    assert_equal '[FILTERED]', request.filtered_parameters['cf-turnstile-response']
+  end
+
   test 'POST /contact with passing Turnstile → redirect with notice' do
     Cloudflare::Turnstile::Rails.configuration.auto_populate_response_in_test_env = true
     post contact_url
