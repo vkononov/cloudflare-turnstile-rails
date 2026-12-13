@@ -10,16 +10,17 @@ module Cloudflare
       class VerificationResponse
         attr_reader :raw
 
-        def initialize(raw)
+        def initialize(raw, expected = {})
           @raw = raw
+          @context_errors = context_errors(**expected)
         end
 
         def success?
-          raw['success'] == true
+          raw['success'] == true && @context_errors.empty?
         end
 
         def errors
-          raw['error-codes'] || []
+          (raw['error-codes'] || []) + @context_errors
         end
 
         def action
@@ -45,10 +46,21 @@ module Cloudflare
         def to_h
           raw
         end
+
+        private
+
+        def context_errors(action: nil, hostname: nil)
+          return [] unless raw['success'] == true
+
+          errors = []
+          errors << 'action-mismatch' if action && raw['action'] != action
+          errors << 'hostname-mismatch' if hostname && raw['hostname'] != hostname
+          errors
+        end
       end
 
       module Verification
-        def self.verify(response: nil, secret: nil, remoteip: nil, idempotency_key: nil) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
+        def self.verify(response: nil, secret: nil, remoteip: nil, idempotency_key: nil, expected: {}) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
           if response.is_a?(String) && !response.valid_encoding?
             return VerificationResponse.new('success' => false, 'error-codes' => [ErrorCode::INVALID_INPUT_RESPONSE])
           end
@@ -101,7 +113,7 @@ module Cloudflare
             raise ConfigurationError, ErrorMessage.for(ErrorCode::INTERNAL_ERROR)
           end
 
-          VerificationResponse.new(json)
+          VerificationResponse.new(json, expected)
         end
 
         def self.auto_populate_test_response?(response)

@@ -197,6 +197,14 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
 
 #### Advanced Validation
 
+* To require a specific action or hostname, pass either or both in the `expected:` option of a controller verification helper. Set these expectations from trusted application configuration. For the action, also set the matching widget option, for example `cloudflare_turnstile_tag data: { action: 'signup' }`.
+
+  ```ruby
+  valid_turnstile?(expected: { action: 'signup', hostname: 'accounts.example.com' })
+  ```
+
+  A missing or different value fails verification even when Cloudflare accepts the token. With `verify_turnstile`, check `result.success?` for the final decision and `result.errors` for `action-mismatch` or `hostname-mismatch`. The `raw` and `to_h` accessors expose Cloudflare's original response.
+
 * To inspect the entire verification payload, use `verify_turnstile`. It returns a `VerificationResponse` object with detailed information:
 
   ```ruby
