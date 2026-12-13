@@ -414,7 +414,8 @@ If you run into any issues after upgrading Rails, please [open an issue](https:/
 - When using Rails' CSP nonces, make sure `content_security_policy_nonce` is available in your view context — otherwise the Turnstile script may be blocked.
 
 **Server Validation Errors**
-- Validation failures (invalid, expired, or already‑used tokens) surface as model errors. Consult Cloudflare's [server-side troubleshooting](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) for common [error codes](https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/) and [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/#test-sitekeys).
+- When Cloudflare rejects a token, the verification helper adds an error to the model if one was supplied. See Cloudflare's [server-side error codes](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/#error-codes-reference).
+- Cloudflare's [token reuse detection](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/#token-reuse-and-network-convergence) is eventually consistent. Closely spaced submissions of the same token can both pass verification. If your application requires at most one accepted submission per token, enforce that atomically across application instances before performing the protected operation.
 
 > Still stuck? Check the Cloudflare Turnstile docs: [https://developers.cloudflare.com/turnstile/get-started/](https://developers.cloudflare.com/turnstile/get-started/)
 
