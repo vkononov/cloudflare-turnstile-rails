@@ -123,6 +123,15 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
 
 * For all available **data-**\* options (e.g., `action`, `cdata`, `theme`, etc.), refer to the official Cloudflare client-side rendering docs:
   [https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/#configuration-options](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/#configuration-options)
+
+* The gem filters `cf-turnstile-response` from Rails request logs. If you set a custom `data-response-field-name`, add each custom name to your application's `config.filter_parameters` in `config/initializers/filter_parameter_logging.rb` before deploying the form:
+
+  ```ruby
+  Rails.application.config.filter_parameters += [:captcha_response]
+  ```
+
+  For a widget configured with `data: { response_field_name: 'captcha_response' }`, pass `response: params[:captcha_response]` to the controller verification helper.
+
 * **Supported locales** for the widget UI can be found here:
   [https://developers.cloudflare.com/turnstile/reference/supported-languages/](https://developers.cloudflare.com/turnstile/reference/supported-languages/)
 
