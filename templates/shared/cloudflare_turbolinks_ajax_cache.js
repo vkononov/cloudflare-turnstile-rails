@@ -2,11 +2,10 @@
   'use strict';
 
   document.addEventListener('ajax:complete', function(event) {
-    var form = event.target;
     var xhr = event.detail[0];
     var responseLocation, pageUrl, snapshot, contentType;
 
-    if (form.tagName !== 'FORM' || !form.hasAttribute('data-turnstile-ajax-cache') || !xhr.responseURL) {
+    if (!xhr.responseURL) {
       return;
     }
 

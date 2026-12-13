@@ -282,16 +282,7 @@ If your Rails app still uses Turbolinks (rather than Turbo), you can add a small
 templates/shared/cloudflare_turbolinks_ajax_cache.js
 ```
 
-Import the file from your application's JavaScript entrypoint, for example `app/javascript/packs/application.js`. Add `data-turnstile-ajax-cache` to each Rails UJS remote form whose validation response should replace the current page.
-
-```erb
-<%= form_for @book, remote: true, html: { data: { type: 'html', turnstile_ajax_cache: true } } do |form| %>
-  <%= cloudflare_turnstile_tag %>
-  <%= form.submit %>
-<% end %>
-```
-
-Return a full HTML page when rendering validation errors. The helper restores that page via Turbolinks when the final response URL has the same origin as the current page.
+into your application's JavaScript entrypoint (for example `app/javascript/packs/application.js`). This script listens for Rails UJS `ajax:complete` events that return same-origin HTML, caches the response as a Turbolinks snapshot, and then restores it via `Turbolinks.visit`, ensuring forms with validation errors are re‑rendered seamlessly.
 
 ## Internationalization (I18n)
 
