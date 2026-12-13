@@ -123,15 +123,6 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
 
 * For all available **data-**\* options (e.g., `action`, `cdata`, `theme`, etc.), refer to the official Cloudflare client-side rendering docs:
   [https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/#configuration-options](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/#configuration-options)
-
-* The gem filters `cf-turnstile-response` from Rails request logs. If you set a custom `data-response-field-name`, add each custom name to your application's `config.filter_parameters` in `config/initializers/filter_parameter_logging.rb` before deploying the form:
-
-  ```ruby
-  Rails.application.config.filter_parameters += [:captcha_response]
-  ```
-
-  For a widget configured with `data: { response_field_name: 'captcha_response' }`, pass `response: params[:captcha_response]` to the controller verification helper.
-
 * **Supported locales** for the widget UI can be found here:
   [https://developers.cloudflare.com/turnstile/reference/supported-languages/](https://developers.cloudflare.com/turnstile/reference/supported-languages/)
 
@@ -418,6 +409,16 @@ If you run into any issues after upgrading Rails, please [open an issue](https:/
   ```
 
 - By default Turnstile targets elements with the `cf-turnstile` class. For more details, see Cloudflare's [https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/#explicit-rendering](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/#explicit-rendering).
+
+**Custom Response Fields**
+
+The gem filters `cf-turnstile-response` from Rails request logs. If you set `data-response-field-name` to a custom name such as `captcha_response`, add that name to `config/initializers/filter_parameter_logging.rb` to keep the token out of request logs.
+
+```ruby
+Rails.application.config.filter_parameters += [:captcha_response]
+```
+
+Pass `response: params[:captcha_response]` to the controller verification helper so it reads the custom field.
 
 **CSP Nonce Issues**
 - When using Rails' CSP nonces, make sure `content_security_policy_nonce` is available in your view context — otherwise the Turnstile script may be blocked.
