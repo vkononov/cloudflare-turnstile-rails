@@ -197,14 +197,6 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
 
 #### Advanced Validation
 
-* To require a specific action or hostname, pass either or both in the `expected:` option of a controller verification helper. Set these expectations from trusted application configuration. For the action, also set the matching widget option, for example `cloudflare_turnstile_tag data: { action: 'signup' }`.
-
-  ```ruby
-  valid_turnstile?(expected: { action: 'signup', hostname: 'accounts.example.com' })
-  ```
-
-  A missing or different value fails verification even when Cloudflare accepts the token. With `verify_turnstile`, check `result.success?` for the final decision and `result.errors` for `action-mismatch` or `hostname-mismatch`. The `raw` and `to_h` accessors expose Cloudflare's original response.
-
 * To inspect the entire verification payload, use `verify_turnstile`. It returns a `VerificationResponse` object with detailed information:
 
   ```ruby
@@ -221,6 +213,29 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
     flash[:error] = "Custom message: #{result.errors.join(', ')}"
   end
   ```
+
+* If your controller requires a specific action or hostname, check the corresponding fields returned by `verify_turnstile`. Use expected values from your application configuration. Set the action on the widget in the form:
+
+  ```erb
+  <%= cloudflare_turnstile_tag data: { action: 'signup' } %>
+  ```
+
+  In the controller, reject a failed verification or a mismatch before processing the signup:
+
+  ```ruby
+  result = verify_turnstile
+
+  if result.success? &&
+     result.action == 'signup' &&
+     result.hostname == 'accounts.example.com'
+    # Process the signup.
+  else
+    flash.now[:alert] = 'Verification failed. Please try again.'
+    render :new, status: :unprocessable_entity
+  end
+  ```
+
+  See [Cloudflare's enhanced validation example](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/#advanced-validation-techniques).
 
 * A missing, malformed, or oversized token fails immediately with `missing-input-response` or `invalid-input-response`, without a request to Cloudflare. The `VerificationResponse` for these failures only has `success` and `error-codes`; it doesn't carry `hostname`, `challenge_ts`, or the other fields a real siteverify call returns.
 

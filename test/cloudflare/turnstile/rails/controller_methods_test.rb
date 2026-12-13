@@ -1,5 +1,4 @@
 require 'test_helper'
-require 'webmock/minitest'
 
 require 'cloudflare/turnstile/rails/controller_methods'
 require 'cloudflare/turnstile/rails/constants/cloudflare'
@@ -45,7 +44,6 @@ module Cloudflare
         end
 
         def teardown
-          super
           singleton_class.send(:remove_method, :params)
           singleton_class.send(:remove_method, :request)
         end
@@ -104,16 +102,6 @@ module Cloudflare
           Verification.stub(:verify, fake) do
             refute valid_turnstile?(model: @model)
           end
-        end
-
-        def test_valid_turnstile_rejects_an_action_from_a_different_form
-          @params[Cloudflare::RESPONSE_FIELD_NAME] = 'submitted-response'
-          stub_request(:post, Cloudflare::SITE_VERIFY_URL)
-            .with(body: { 'secret' => 'test-secret', 'response' => 'submitted-response' })
-            .to_return(body: { 'success' => true, 'action' => 'contact' }.to_json)
-
-          refute valid_turnstile?(model: @model, secret: 'test-secret', expected: { action: 'signup' })
-          assert_equal [[:base, ErrorMessage.default]], @model.errors.added
         end
 
         def test_verify_turnstile_passes_options_to_verify # rubocop:disable Metrics/MethodLength

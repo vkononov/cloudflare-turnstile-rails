@@ -136,30 +136,6 @@ module Cloudflare
           assert_empty resp.errors
         end
 
-        def test_matching_action_and_hostname_are_accepted
-          stub_verify('success' => true, 'action' => 'signup', 'hostname' => 'accounts.example.com')
-
-          response = Verification.verify(
-            response: @valid_token, expected: { action: 'signup', hostname: 'accounts.example.com' }
-          )
-
-          assert_predicate response, :success?
-          assert_empty response.errors
-        end
-
-        def test_missing_action_and_wrong_hostname_are_rejected
-          payload = { 'success' => true, 'hostname' => 'other.example.com' }
-          stub_verify(payload)
-
-          response = Verification.verify(
-            response: @valid_token, expected: { action: 'signup', hostname: 'accounts.example.com' }
-          )
-
-          refute_predicate response, :success?
-          assert_equal %w[action-mismatch hostname-mismatch], response.errors
-          assert_equal payload, response.to_h
-        end
-
         def test_verification_with_error_codes
           stub_verify('success' => false, 'error-codes' => ['timeout-or-duplicate'])
           resp = Verification.verify(response: @valid_token)
