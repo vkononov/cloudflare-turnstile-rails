@@ -230,7 +230,7 @@ Supports **Rails 5.0 → latest** and **Ruby 2.6 → latest**, with the full Rai
      result.hostname == 'accounts.example.com'
     # Process the signup.
   else
-    flash.now[:alert] = 'Verification failed. Please try again.'
+    flash.now[:alert] = Cloudflare::Turnstile::Rails::ErrorMessage.default
     render :new, status: :unprocessable_entity
   end
   ```
