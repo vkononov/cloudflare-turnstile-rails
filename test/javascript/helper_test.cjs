@@ -23,6 +23,11 @@ function loadHelper(scriptUrl) {
   context.window = context;
   vm.createContext(context);
   vm.runInContext(source, context);
+  page.renderWidget = (widget) => {
+    page.renders++;
+    widget.childElementCount = 1;
+    widget.token = `token-${page.renders}`;
+  };
   // Like the real api.js, ready() refuses to run when the script was loaded async or deferred.
   page.loadApi = () => {
     context.turnstile = {
@@ -31,7 +36,11 @@ function loadHelper(scriptUrl) {
           throw new Error('Remove async/defer from the Turnstile api.js script tag before using turnstile.ready()');
         }
       },
-      render: () => { page.renders++; }
+      render: page.renderWidget,
+      remove: (widget) => {
+        widget.childElementCount = 0;
+        delete widget.token;
+      }
     };
     if (page.scriptEvents.load) {
       page.scriptEvents.load();
@@ -65,3 +74,27 @@ test('implicit mode leaves the first page load to Turnstile and renders after Tu
   page.events['turbo:render']();
   assert.equal(page.renders, 1);
 });
+
+for (const [beforeCache, restore, explicit] of [
+  ['turbo:before-cache', 'turbo:render', false],
+  ['turbolinks:before-cache', 'turbolinks:load', true]
+]) {
+  test(`restoring a page via ${restore} requests a fresh Turnstile token`, () => {
+    const scriptUrl = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    const page = loadHelper(explicit ? `${scriptUrl}?render=explicit` : scriptUrl);
+    page.loadApi();
+    if (!explicit) {
+      page.renderWidget(page.widgets[0]);
+    }
+    const oldToken = page.widgets[0].token;
+    assert.ok(oldToken);
+
+    page.events[beforeCache]();
+    page.widgets = page.widgets.map((widget) => ({ ...widget, dataset: { ...widget.dataset } }));
+    page.events[restore]();
+
+    const newToken = page.widgets[0].token;
+    assert.ok(newToken);
+    assert.notEqual(newToken, oldToken);
+  });
+}
