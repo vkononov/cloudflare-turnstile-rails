@@ -75,6 +75,29 @@ test('implicit mode leaves the first page load to Turnstile and renders after Tu
   assert.equal(page.renders, 1);
 });
 
+test('a form inserted by an async Turbo Stream can get a Turnstile token', async () => {
+  const page = loadHelper('https://challenges.cloudflare.com/turnstile/v0/api.js');
+  const widget = { dataset: {}, childElementCount: 0 };
+  const event = { detail: { render: () => Promise.resolve().then(() => { page.widgets = [widget]; }) } };
+  page.widgets = [];
+  page.loadApi();
+
+  page.events['turbo:before-stream-render'](event);
+  await event.detail.render();
+
+  assert.ok(widget.token);
+});
+
+test('Turbo receives async stream render failures', async () => {
+  const page = loadHelper('https://challenges.cloudflare.com/turnstile/v0/api.js');
+  const failure = new Error('stream render failed');
+  const event = { detail: { render: () => Promise.reject(failure) } };
+
+  page.events['turbo:before-stream-render'](event);
+
+  await assert.rejects(event.detail.render(), (error) => error === failure);
+});
+
 for (const [beforeCache, restore, explicit] of [
   ['turbo:before-cache', 'turbo:render', false],
   ['turbolinks:before-cache', 'turbolinks:load', true]
