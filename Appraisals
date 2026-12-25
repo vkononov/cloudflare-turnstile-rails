@@ -1,16 +1,18 @@
-appraise 'rails-5.0' do
-  gem 'rails', '~> 5.0.0'
-  if RUBY_VERSION >= '3.4.0'
-    gem 'base64'
-    gem 'mutex_m'
+if RUBY_VERSION < '4.1.0'
+  appraise 'rails-5.0' do
+    gem 'rails', '~> 5.0.0'
+    if RUBY_VERSION >= '3.4.0'
+      gem 'base64'
+      gem 'mutex_m'
+    end
   end
-end
 
-appraise 'rails-5.1' do
-  gem 'rails', '~> 5.1.0'
-  if RUBY_VERSION >= '3.4.0'
-    gem 'base64'
-    gem 'mutex_m'
+  appraise 'rails-5.1' do
+    gem 'rails', '~> 5.1.0'
+    if RUBY_VERSION >= '3.4.0'
+      gem 'base64'
+      gem 'mutex_m'
+    end
   end
 end
 

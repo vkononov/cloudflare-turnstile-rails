@@ -30,6 +30,7 @@ group :test do
   gem 'minitest-mock' if RUBY_VERSION >= '3.1.0'
 
   gem 'benchmark' if RUBY_VERSION >= '3.5.0'
+  gem 'tsort' if RUBY_VERSION >= '4.1.0'
 
   if RUBY_VERSION >= '4.0.0'
     gem 'erb', '~> 6'
